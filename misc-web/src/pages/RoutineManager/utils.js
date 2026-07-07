@@ -17,10 +17,10 @@ const get_current_month = () => new Date().toLocaleString('default', { month: 'l
 
 const get_current_year = () => new Date().getFullYear();
 
-const get_years = (span = 5) => {
+const get_years = () => {
     const currentYear = get_current_year();
 
-    return Array.from({ length: span * 2 + 1 }, (_, index) => currentYear - span + index);
+    return Array.from({ length: currentYear - 1970 + 1 }, (_, index) => currentYear - index);
 };
 
 const isLeapYear = (year) => year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
