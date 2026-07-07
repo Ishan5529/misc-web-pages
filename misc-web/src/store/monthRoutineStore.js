@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { get_current_month, get_current_year, get_period_key } from '../pages/RoutineManager/utils';
 
 const STORAGE_KEY = 'misc-web-pages:routine-manager:month-routine:v1';
 
@@ -35,82 +36,97 @@ const createRowIfNeeded = (rows, rowIndex, columnCount, fillValue) => {
 const useMonthRoutineStore = create(
   persist(
     (set, get) => ({
-      notesByMonth: {},
-      habitColumnsByMonth: {},
-      habitStatesByMonth: {},
-      sleepHoursByMonth: {},
-      setNote: (month, dayIndex, note) => {
-        const currentNotes = get().notesByMonth[month] || {};
+      selectedYear: get_current_year(),
+      selectedMonth: get_current_month(),
+      notesByPeriod: {},
+      habitColumnsByPeriod: {},
+      habitStatesByPeriod: {},
+      sleepHoursByPeriod: {},
+      setSelectedYear: (year) => {
+        set({ selectedYear: year });
+      },
+      setSelectedMonth: (month) => {
+        set({ selectedMonth: month });
+      },
+      setNote: (year, month, dayIndex, note) => {
+        const periodKey = get_period_key(year, month);
+        const currentNotes = get().notesByPeriod[periodKey] || {};
         set({
-          notesByMonth: {
-            ...get().notesByMonth,
-            [month]: {
+          notesByPeriod: {
+            ...get().notesByPeriod,
+            [periodKey]: {
               ...currentNotes,
               [dayIndex]: note,
             },
           },
         });
       },
-      getNote: (month, dayIndex) => {
-        return get().notesByMonth[month]?.[dayIndex] || '';
+      getNote: (year, month, dayIndex) => {
+        const periodKey = get_period_key(year, month);
+
+        return get().notesByPeriod[periodKey]?.[dayIndex] || '';
       },
-      addHabitColumn: (month) => {
-        const habitColumnsByMonth = get().habitColumnsByMonth;
-        const habitStatesByMonth = get().habitStatesByMonth;
-        const currentColumns = habitColumnsByMonth[month] || createEmptyHabitColumns();
+      addHabitColumn: (year, month) => {
+        const periodKey = get_period_key(year, month);
+        const habitColumnsByPeriod = get().habitColumnsByPeriod;
+        const habitStatesByPeriod = get().habitStatesByPeriod;
+        const currentColumns = habitColumnsByPeriod[periodKey] || createEmptyHabitColumns();
         const nextColumns = [...currentColumns, ''];
-        const currentRows = habitStatesByMonth[month] || [];
+        const currentRows = habitStatesByPeriod[periodKey] || [];
         const nextRows = currentRows.map((row) => [...normalizeRow(row, currentColumns.length, 0), 0]);
 
         set({
-          habitColumnsByMonth: {
-            ...habitColumnsByMonth,
-            [month]: nextColumns,
+          habitColumnsByPeriod: {
+            ...habitColumnsByPeriod,
+            [periodKey]: nextColumns,
           },
-          habitStatesByMonth: {
-            ...habitStatesByMonth,
-            [month]: nextRows,
+          habitStatesByPeriod: {
+            ...habitStatesByPeriod,
+            [periodKey]: nextRows,
           },
         });
       },
-      removeHabitColumn: (month, columnIndex) => {
-        const habitColumnsByMonth = get().habitColumnsByMonth;
-        const habitStatesByMonth = get().habitStatesByMonth;
-        const currentColumns = habitColumnsByMonth[month] || createEmptyHabitColumns();
+      removeHabitColumn: (year, month, columnIndex) => {
+        const periodKey = get_period_key(year, month);
+        const habitColumnsByPeriod = get().habitColumnsByPeriod;
+        const habitStatesByPeriod = get().habitStatesByPeriod;
+        const currentColumns = habitColumnsByPeriod[periodKey] || createEmptyHabitColumns();
         const nextColumns = currentColumns.filter((_, index) => index !== columnIndex);
         const visibleColumns = nextColumns.length > 0 ? nextColumns : createEmptyHabitColumns();
-        const currentRows = habitStatesByMonth[month] || [];
+        const currentRows = habitStatesByPeriod[periodKey] || [];
         const nextRows = currentRows.map((row) =>
           normalizeRow(row, currentColumns.length, 0).filter((_, index) => index !== columnIndex)
         );
 
         set({
-          habitColumnsByMonth: {
-            ...habitColumnsByMonth,
-            [month]: visibleColumns,
+          habitColumnsByPeriod: {
+            ...habitColumnsByPeriod,
+            [periodKey]: visibleColumns,
           },
-          habitStatesByMonth: {
-            ...habitStatesByMonth,
-            [month]: nextRows,
+          habitStatesByPeriod: {
+            ...habitStatesByPeriod,
+            [periodKey]: nextRows,
           },
         });
       },
-      setHabitColumnLabel: (month, columnIndex, label) => {
-        const habitColumnsByMonth = get().habitColumnsByMonth;
-        const currentColumns = habitColumnsByMonth[month] || createEmptyHabitColumns();
+      setHabitColumnLabel: (year, month, columnIndex, label) => {
+        const periodKey = get_period_key(year, month);
+        const habitColumnsByPeriod = get().habitColumnsByPeriod;
+        const currentColumns = habitColumnsByPeriod[periodKey] || createEmptyHabitColumns();
 
         set({
-          habitColumnsByMonth: {
-            ...habitColumnsByMonth,
-            [month]: currentColumns.map((columnLabel, index) => (index === columnIndex ? label : columnLabel)),
+          habitColumnsByPeriod: {
+            ...habitColumnsByPeriod,
+            [periodKey]: currentColumns.map((columnLabel, index) => (index === columnIndex ? label : columnLabel)),
           },
         });
       },
-      toggleHabitCell: (month, dayIndex, columnIndex) => {
-        const habitColumnsByMonth = get().habitColumnsByMonth;
-        const habitStatesByMonth = get().habitStatesByMonth;
-        const currentColumns = habitColumnsByMonth[month] || createEmptyHabitColumns();
-        const currentRows = habitStatesByMonth[month] || [];
+      toggleHabitCell: (year, month, dayIndex, columnIndex) => {
+        const periodKey = get_period_key(year, month);
+        const habitColumnsByPeriod = get().habitColumnsByPeriod;
+        const habitStatesByPeriod = get().habitStatesByPeriod;
+        const currentColumns = habitColumnsByPeriod[periodKey] || createEmptyHabitColumns();
+        const currentRows = habitStatesByPeriod[periodKey] || [];
         const nextRows = createRowIfNeeded(currentRows, dayIndex, currentColumns.length, 0);
         const currentRow = normalizeRow(nextRows[dayIndex], currentColumns.length, 0);
         const nextRow = currentRow.map((value, index) => (index === columnIndex ? cycleHabitValue(value) : value));
@@ -118,23 +134,24 @@ const useMonthRoutineStore = create(
         nextRows[dayIndex] = nextRow;
 
         set({
-          habitStatesByMonth: {
-            ...habitStatesByMonth,
-            [month]: nextRows,
+          habitStatesByPeriod: {
+            ...habitStatesByPeriod,
+            [periodKey]: nextRows,
           },
         });
       },
-      setSleepHour: (month, dayIndex, hour) => {
-        const sleepHoursByMonth = get().sleepHoursByMonth;
-        const currentHours = sleepHoursByMonth[month] || [];
+      setSleepHour: (year, month, dayIndex, hour) => {
+        const periodKey = get_period_key(year, month);
+        const sleepHoursByPeriod = get().sleepHoursByPeriod;
+        const currentHours = sleepHoursByPeriod[periodKey] || [];
         const nextHours = [...currentHours];
 
         nextHours[dayIndex] = hour;
 
         set({
-          sleepHoursByMonth: {
-            ...sleepHoursByMonth,
-            [month]: nextHours,
+          sleepHoursByPeriod: {
+            ...sleepHoursByPeriod,
+            [periodKey]: nextHours,
           },
         });
       },

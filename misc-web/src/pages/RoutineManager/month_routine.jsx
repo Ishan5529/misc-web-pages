@@ -9,7 +9,7 @@ const ROUTINE_SECTION_COMPONENTS = {
   'sleep-tracker': SleepTrackerSection,
 };
 
-function MonthRoutine({ month, month_length, selectedSections = [] }) {
+function MonthRoutine({ year, month, month_length, selectedSections = [] }) {
   const visibleSections = selectedSections
     .map((sectionKey) => ({
       key: sectionKey,
@@ -27,7 +27,7 @@ function MonthRoutine({ month, month_length, selectedSections = [] }) {
         ) : (
           visibleSections.map(({ key, Component }) => (
             <ErrorBoundary key={key}>
-              <Component month={month} month_length={month_length} />
+              <Component year={year} month={month} month_length={month_length} />
             </ErrorBoundary>
           ))
         )}

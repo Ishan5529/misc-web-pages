@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useState } from 'react';
 import useMonthRoutineStore from '../../store/monthRoutineStore';
+import { get_period_key } from './utils';
 
 const EMPTY_HABIT_COLUMNS = [''];
 const EMPTY_ARRAY = [];
@@ -25,10 +26,11 @@ const getTrackerDimensions = (viewportWidth) => {
   };
 };
 
-function HabitTrackerSection({ month, month_length }) {
+function HabitTrackerSection({ year, month, month_length }) {
   const [viewportWidth, setViewportWidth] = useState(() => window.innerWidth);
-  const habitColumns = useMonthRoutineStore((state) => state.habitColumnsByMonth[month] ?? EMPTY_HABIT_COLUMNS);
-  const habitStates = useMonthRoutineStore((state) => state.habitStatesByMonth[month] ?? EMPTY_ARRAY);
+  const periodKey = get_period_key(year, month);
+  const habitColumns = useMonthRoutineStore((state) => state.habitColumnsByPeriod[periodKey] ?? EMPTY_HABIT_COLUMNS);
+  const habitStates = useMonthRoutineStore((state) => state.habitStatesByPeriod[periodKey] ?? EMPTY_ARRAY);
   const addHabitColumn = useMonthRoutineStore((state) => state.addHabitColumn);
   const removeHabitColumn = useMonthRoutineStore((state) => state.removeHabitColumn);
   const setHabitColumnLabel = useMonthRoutineStore((state) => state.setHabitColumnLabel);
@@ -53,7 +55,7 @@ function HabitTrackerSection({ month, month_length }) {
         </div>
         <button
           type="button"
-          onClick={() => addHabitColumn(month)}
+          onClick={() => addHabitColumn(year, month)}
           className="rounded-full border border-emerald-400/40 bg-emerald-400/10 px-3 py-2 text-sm font-medium text-emerald-200 transition hover:bg-emerald-400/20"
         >
           Add habit
@@ -79,13 +81,13 @@ function HabitTrackerSection({ month, month_length }) {
             >
               <input
                 value={habitName}
-                onChange={(event) => setHabitColumnLabel(month, columnIndex, event.target.value)}
+                onChange={(event) => setHabitColumnLabel(year, month, columnIndex, event.target.value)}
                 placeholder="Habit"
                 className="min-w-0 flex-1 border-0 bg-transparent text-sm font-medium text-slate-100 outline-none placeholder:text-slate-500"
               />
               <button
                 type="button"
-                onClick={() => removeHabitColumn(month, columnIndex)}
+                onClick={() => removeHabitColumn(year, month, columnIndex)}
                 className="text-sm font-semibold text-slate-500 transition hover:text-rose-300"
                 aria-label={`Remove habit column ${habitName || columnIndex + 1}`}
               >
@@ -116,7 +118,7 @@ function HabitTrackerSection({ month, month_length }) {
                   <button
                     key={`habit-cell-${dayIndex}-${columnIndex}`}
                     type="button"
-                    onClick={() => toggleHabitCell(month, dayIndex, columnIndex)}
+                    onClick={() => toggleHabitCell(year, month, dayIndex, columnIndex)}
                     className={`flex items-center justify-center text-lg font-semibold transition ${cellClassName}`}
                     style={{ height: cellHeight }}
                     aria-label={`Day ${dayIndex + 1} habit ${habitName || columnIndex + 1}`}

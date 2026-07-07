@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useState } from 'react';
 import useMonthRoutineStore from '../../store/monthRoutineStore';
+import { get_period_key } from './utils';
 
 const HOUR_VALUES = Array.from({ length: 25 }, (_, index) => index);
 const EMPTY_ARRAY = [];
@@ -28,9 +29,10 @@ const getTrackerDimensions = (viewportWidth) => {
   };
 };
 
-function SleepTrackerSection({ month, month_length }) {
+function SleepTrackerSection({ year, month, month_length }) {
   const [viewportWidth, setViewportWidth] = useState(() => window.innerWidth);
-  const sleepHours = useMonthRoutineStore((state) => state.sleepHoursByMonth[month] ?? EMPTY_ARRAY);
+  const periodKey = get_period_key(year, month);
+  const sleepHours = useMonthRoutineStore((state) => state.sleepHoursByPeriod[periodKey] ?? EMPTY_ARRAY);
   const setSleepHour = useMonthRoutineStore((state) => state.setSleepHour);
 
   useEffect(() => {
@@ -144,8 +146,8 @@ function SleepTrackerSection({ month, month_length }) {
                     <button
                       key={`sleep-cell-${dayIndex}-${hour}`}
                       type="button"
-                      onClick={() => setSleepHour(month, dayIndex, hour)}
-                      onDoubleClick={() => setSleepHour(month, dayIndex, null)}
+                      onClick={() => setSleepHour(year, month, dayIndex, hour)}
+                      onDoubleClick={() => setSleepHour(year, month, dayIndex, null)}
                       className={`flex items-center justify-center border-0 text-sm font-semibold transition ${
                         isSelected
                           ? 'bg-sky-500/25 text-sky-100'
