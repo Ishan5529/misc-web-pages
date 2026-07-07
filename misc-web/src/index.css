@@ -1,3 +1,40 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+	:root {
+		--app-bg: #020617;
+		--app-fg: #e2e8f0;
+	}
+
+	body {
+		margin: 0;
+		background: var(--app-bg);
+		color: var(--app-fg);
+		font-family: 'Outfit', sans-serif;
+		text-rendering: geometricPrecision;
+		-webkit-font-smoothing: antialiased;
+		-moz-osx-font-smoothing: grayscale;
+	}
+
+	h1,
+	h2,
+	h3,
+	h4,
+	h5,
+	h6 {
+		font-family: 'Space Grotesk', sans-serif;
+	}
+}
+
+@layer utilities {
+	.grid-background {
+		background-image: linear-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+			linear-gradient(90deg, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+		background-size: 32px 32px;
+		background-position: center;
+	}
+}
